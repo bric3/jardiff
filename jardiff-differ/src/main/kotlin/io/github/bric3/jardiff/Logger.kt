@@ -12,6 +12,7 @@ package io.github.bric3.jardiff
 
 import java.io.PrintWriter
 import java.io.StringWriter
+import java.util.Optional
 
 /**
  * Simple logger facade with verbosity levels.
@@ -116,11 +117,13 @@ class Logger @JvmOverloads constructor(
         const val RESET = "\u001B[0m"
 
         private val isDebugging by lazy {
-            ProcessHandle.current().info()
-                .arguments().map { args ->
-                    args.any { it.startsWith("-agentlib:jdwp") }
-                }.get()
+            isDebuggingArguments(ProcessHandle.current().info().arguments())
         }
+
+        internal fun isDebuggingArguments(arguments: Optional<Array<String>>): Boolean =
+            arguments.map { args ->
+                args.any { it.startsWith("-agentlib:jdwp") }
+            }.orElse(false)
 
         /**
          * Log a debug on message if debugging is enabled.
